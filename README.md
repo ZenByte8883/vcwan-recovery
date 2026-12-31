@@ -18,7 +18,19 @@
 | --- | --- |
 | `docs/01-root-shell-false.md` | 主案例：root shell 被改成 `/bin/false`，靠配置备份离线修改恢复 |
 | `docs/02-openvpn-server.md` | 把盒子改成 OpenVPN 服务端的过程与踩坑 |
-| `docs/03-github-access.md` | 附：这台机器上实测的 GitHub 可用通路（含被阻断的证据） |
+| `docs/03-github-access.md` | 附：这台机器上实测的 GitHub 可用通路（含被阻断的证据、SSH 卡在客户端签名的判读法） |
+| `docs/04-serial-zero-bytes.md` | 串口打开成功却收 0 字节：把"没有输出"拆成六个可验证的假设 |
+
+## 按症状找
+
+| 你遇到的现象 | 直接看 |
+| --- | --- |
+| 网页后台能登进去，SSH 一直 `Permission denied`，改密码没用 | `01` |
+| 连上 VPN 却打不开网站，或者一连就掉线 | `02` 最后一节 |
+| 浏览器打开 GitHub 一直转圈、`git clone` 卡住 | `03` |
+| `ssh -T git@github.com` 报 publickey 被拒，但公钥明明加了 | `03` 补充一节 |
+| 串口打开不报错，但一个字节都收不到 | `04` |
+| 不确定某个操作会不会把设备搞砖 | 每篇末尾的"别踩的坑" |
 
 ## 一句话结论
 
