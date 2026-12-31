@@ -66,6 +66,90 @@ Watt Toolkit（原 Steam++）在本机起一个 443 反代、改 hosts 把域名
   只对 github.com 生效，不影响 gitee 等其它站点
 - 它监听 `0.0.0.0:443`，同局域网设备理论上也能借这台机器出去，公共 WiFi 下要留意
 
+## 完整落地：从零到 `git push` 能通
+
+上面三条是"有哪几条路"，这一节是**照着做就能通**的顺序。全程不装 VPN、不改全局路由，出口仍然是本地宽带。
+
+### 第 1 步：20 秒判定，先分清是"被阻断"还是"自己配错"
+
+```powershell
+curl.exe -o NUL -s -w "%{http_code} connect=%{time_connect}s tls=%{time_appconnect}s`n" https://github.com
+```
+
+- `tls=0.000000s` 且 `http_code=000` → TLS 层被重置，是阻断，往下走
+- `connect` 也超时 → 本地网络/代理的问题，先查这个
+- 返回 `200` → 你本来就能通，什么都不用做
+
+### 第 2 步：拿便携版，不要装安装包
+
+官方安装程序在部分机器上点了没反应（自绘界面、UAC 不弹）。直接下便携版 7z，解压即用：
+
+```powershell
+# 用国内可达的反代下载，比直连稳
+curl.exe -L -o "$env:USERPROFILE\Downloads\Steam++_portable.7z" `
+  "https://gh-proxy.com/https://github.com/BeyondDimension/SteamTools/releases/download/3.4.0/Steam++_v3.4.0_win_x64_aot.7z"
+
+# 系统自带的 tar 就能解 7z，不用另装
+New-Item -ItemType Directory -Force "$env:USERPROFILE\WattToolkitApp" | Out-Null
+tar.exe -xf "$env:USERPROFILE\Downloads\Steam++_portable.7z" -C "$env:USERPROFILE\WattToolkitApp"
+```
+
+### 第 3 步：开加速
+
+运行 `%USERPROFILE%\WattToolkitApp\Steam++.exe` → 左侧「网络加速」→ 勾上 **GitHub** → 点「一键加速」→ UAC 点「是」。
+
+### 第 4 步：验证它真的生效了（三项都要看到）
+
+```powershell
+# ① hosts 里出现 # Steam++ Start 段
+Select-String -Path "$env:windir\System32\drivers\etc\hosts" -Pattern "Steam\+\+ Start"
+
+# ② 有进程在监听 443
+Get-NetTCPConnection -LocalPort 443 -State Listen | Select-Object LocalAddress, OwningProcess
+
+# ③ 浏览器和 git 走同一条链，用 curl 验
+curl.exe -s -o NUL -w "%{http_code}`n" https://github.com
+```
+
+`200` 到手，说明网页这条路通了。
+
+### 第 5 步：让 git 相信这张自签证书
+
+git 自带一套 CA，不认加速器装进系统的那张，会报 `SSL certificate problem: unable to get local issuer certificate`。把证书导出来单独指给 github.com：
+
+```powershell
+$cert = Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -like "*SteamTools*" }
+Export-Certificate -Cert $cert -FilePath "$env:USERPROFILE\WattToolkitApp\steamtools-ca.cer" | Out-Null
+git config --global http.https://github.com/.sslCAInfo "$env:USERPROFILE\WattToolkitApp\steamtools-ca.cer"
+```
+
+只对 `github.com` 生效，访问 gitee、公司内网仓库不受影响。
+
+### 第 6 步：配一次凭据，以后静默推送
+
+```powershell
+git config --global credential.helper manager
+git push -u origin main
+```
+
+第一次会弹 `Connect to GitHub` 窗口 → 选浏览器登录 → 授权。之后凭据存在 Windows 凭据管理器里，再 push 不会问任何东西。
+
+> 开了 2FA 也不影响这一步：网页登录要验证码，`git push` 用的是已存的 OAuth token，两条路互不相干。
+
+### 第 7 步：验收
+
+```powershell
+git ls-remote origin          # 能列出 refs/heads/main 就算成功
+curl.exe -s -o NUL -w "%{http_code}`n" https://raw.githubusercontent.com/<user>/<repo>/main/README.md
+```
+
+### 这套方案的边界
+
+- **只覆盖 GitHub 相关域名**，不是全局代理，也不会让你的出口变成境外。所以它解决"打不开 GitHub"，不解决"想访问境外其他站点"。
+- **加速器一关就失效**：它靠改 hosts 生效，退出即回到被阻断状态。建议设成开机自启，或者至少在 push 前确认它开着。
+- **公共 WiFi 下不要开**：它监听 `0.0.0.0:443`，同网段设备理论上能借这台机器出去。
+- **升级/重装后要重来一遍**：hosts 段、根证书、git 的 sslCAInfo 三样都可能被清掉。
+
 ## 一个必须记住的判断
 
 **"连上 VPN 就能上 GitHub"是错的**，除非那台 VPN 的出口在境外。判断出口很简单：

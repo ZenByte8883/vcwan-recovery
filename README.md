@@ -2,6 +2,8 @@
 
 一台旧 OpenWrt x86 盒子（VCWAN D2550）的抢救记录，以及把它改造成 OpenVPN 服务端之后得到的一个反直觉结论。
 
+另外附带一篇 `docs/03`：在不装 VPN、不改全局路由的前提下，把国内网络下的 GitHub 用到能正常 `git push` 的完整方案——包括怎么判断"到底是被阻断还是自己配错"。
+
 ## 为什么值得看
 
 网上讲 OpenWrt 排障的内容，大多假设你还能 SSH 进去。真正让人卡死的场景恰恰相反：**网页后台进得去，命令行一个都连不上**，于是所有"改配置"的手段全部失效。这份记录就是从这个死角里出来的。
@@ -18,7 +20,7 @@
 | --- | --- |
 | `docs/01-root-shell-false.md` | 主案例：root shell 被改成 `/bin/false`，靠配置备份离线修改恢复 |
 | `docs/02-openvpn-server.md` | 把盒子改成 OpenVPN 服务端的过程与踩坑 |
-| `docs/03-github-access.md` | 附：这台机器上实测的 GitHub 可用通路（含被阻断的证据、SSH 卡在客户端签名的判读法） |
+| `docs/03-github-access.md` | 国内网络下把 GitHub 用到能 `git push` 的完整方案：阻断证据、三条通路、照着做就通的 7 步 |
 | `docs/04-serial-zero-bytes.md` | 串口打开成功却收 0 字节：把"没有输出"拆成六个可验证的假设 |
 
 ## 按症状找
