@@ -2,7 +2,7 @@
 
 一台旧 OpenWrt x86 盒子（VCWAN D2550）的抢救记录，以及把它改造成 OpenVPN 服务端之后得到的一个反直觉结论。
 
-另外附带一篇 `docs/03`：在不装 VPN、不改全局路由的前提下，把国内网络下的 GitHub 用到能正常 `git push` 的完整方案——包括怎么判断"到底是被阻断还是自己配错"。
+另外，中途被"GitHub 打不开"卡住的那一段，已经单独成篇：[cn-github-access](https://github.com/ZenByte8883/cn-github-access)——不装 VPN、不改全局路由，把国内网络下的 GitHub 用到能正常 `git push`。
 
 ## 为什么值得看
 
@@ -20,7 +20,7 @@
 | --- | --- |
 | `docs/01-root-shell-false.md` | 主案例：root shell 被改成 `/bin/false`，靠配置备份离线修改恢复 |
 | `docs/02-openvpn-server.md` | 把盒子改成 OpenVPN 服务端的过程与踩坑 |
-| `docs/03-github-access.md` | 国内网络下把 GitHub 用到能 `git push` 的完整方案：阻断证据、三条通路、照着做就通的 7 步 |
+| `docs/03-github-access.md` | 已迁出：[cn-github-access](https://github.com/ZenByte8883/cn-github-access)——国内网络下把 GitHub 用到能 push 的完整方案 |
 | `docs/04-serial-zero-bytes.md` | 串口打开成功却收 0 字节：把"没有输出"拆成六个可验证的假设 |
 
 ## 按症状找
@@ -29,8 +29,8 @@
 | --- | --- |
 | 网页后台能登进去，SSH 一直 `Permission denied`，改密码没用 | `01` |
 | 连上 VPN 却打不开网站，或者一连就掉线 | `02` 最后一节 |
-| 浏览器打开 GitHub 一直转圈、`git clone` 卡住 | `03` |
-| `ssh -T git@github.com` 报 publickey 被拒，但公钥明明加了 | `03` 补充一节 |
+| 浏览器打开 GitHub 一直转圈、`git clone` 卡住 | [cn-github-access](https://github.com/ZenByte8883/cn-github-access) |
+| `ssh -T git@github.com` 报 publickey 被拒，但公钥明明加了 | [cn-github-access](https://github.com/ZenByte8883/cn-github-access) 末节 |
 | 串口打开不报错，但一个字节都收不到 | `04` |
 | 不确定某个操作会不会把设备搞砖 | 每篇末尾的"别踩的坑" |
 
