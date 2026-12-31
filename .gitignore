@@ -1,0 +1,25 @@
+# 这个仓库里绝对不能出现的文件
+# 备份包 / 证书 / 私钥里带着 root 密码和真实公网 IP，提交一次就等于全公开
+
+*.tar.gz
+*.tar.bz2
+*.tgz
+*.7z
+*.zip
+backup-*
+*vcwan*fix*
+*.key
+*.pem
+*.ovpn
+*.crt
+*.cer
+ta.key
+id_rsa*
+id_ed25519*
+
+# 本地杂物
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+desktop.ini
